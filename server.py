@@ -27,6 +27,8 @@ def decode_prediction(log_probs):
     confidence = 1.0
 
     for t, idx in enumerate(preds):
+        if len(decoded) >= 6:
+            break
         idx_val = idx.item()
         if idx_val != 0 and idx_val != prev:
             decoded.append(IDX_TO_CHAR[idx_val])
