@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CAPTCHA Model Tester</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #1e1e1e; color: white; text-align: center; padding-top: 50px; }
+        .container { background: #2d2d2d; padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1 { margin-top: 0; color: #4CAF50; }
+        #drop-zone { border: 2px dashed #555; padding: 40px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        #drop-zone:hover { border-color: #4CAF50; background: #333; }
+        #preview { max-width: 100%; margin-top: 20px; display: none; background: white; padding: 10px; }
+        button { background: #4CAF50; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        #result { margin-top: 20px; font-size: 24px; font-weight: bold; color: #FFC107; }
+        #confidence { font-size: 14px; color: #aaa; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Model Tester</h1>
+    <p>Drag & drop a CAPTCHA image here, or click to select.</p>
+    
+    <div id="drop-zone">
+        <input type="file" id="file-input" accept="image/*" style="display: none;">
+        <p id="drop-text">Drop image here</p>
+        <img id="preview" src="" alt="Preview">
+    </div>
+
+    <button id="predict-btn" disabled>Predict Text</button>
+    
+    <div id="result"></div>
+    <div id="confidence"></div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const preview = document.getElementById('preview');
+    const dropText = document.getElementById('drop-text');
+    const predictBtn = document.getElementById('predict-btn');
+    const resultDiv = document.getElementById('result');
+    const confDiv = document.getElementById('confidence');
+
+    let selectedFile = null;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleFile(e.target.files[0]);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#4CAF50';
+    });
+    
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#555';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#555';
+        if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFile(file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            dropText.style.display = 'none';
+            predictBtn.disabled = false;
+            resultDiv.innerText = '';
+            confDiv.innerText = '';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    predictBtn.addEventListener('click', async () => {
+        if (!selectedFile) return;
+        
+        predictBtn.disabled = true;
+        predictBtn.innerText = "Predicting...";
+        
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/predict', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if (data.error) {
+                resultDiv.innerText = "Error: " + data.error;
+            } else {
+                resultDiv.innerText = data.text;
+                confDiv.innerText = `Confidence: ${data.confidence}%`;
+            }
+        } catch (err) {
+            resultDiv.innerText = "Failed to connect to Python server.";
+        } finally {
+            predictBtn.disabled = false;
+            predictBtn.innerText = "Predict Text";
+        }
+    });
+</script>
+</body>
+</html>
