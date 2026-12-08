@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 
 CHARSET = "12345678ABCDEFHJKLNPRSTUVXYZabcdefhijknprstuvxyz"
-NUM_CLASSES = len(CHARSET)          # 54 real chars
+NUM_CLASSES = len(CHARSET)          # 48 real chars
 IMG_WIDTH = 160
 IMG_HEIGHT = 40
 
