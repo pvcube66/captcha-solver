@@ -30,9 +30,7 @@ These are observed server-side numbers, not a committed benchmark. Reproduce on 
 
 **There is no committed, verifiable accuracy number.** The `data/` directory (raw, pseudo, split) is gitignored, so no labeled test set ships with this repo. Run `eval.py --dir <labeled_folder>` yourself to measure exact match.
 
-**`predictions.md` is not an accuracy report.** All 500 entries show `100.0%` confidence because the confidence metric is clamped at 1.0 — it is not calibrated and should not be read as "100% correct." Worse, many predictions are not 6 characters even though every CAPTCHA in this set is 6 characters (e.g. `raw_7` → `crBne`, `raw_12` → `2JP1f`, `raw_110` → `tPrj`). The decoder falls back to its top hypothesis when no 6-char hypothesis exists, so short outputs happen. Treat `predictions.md` as raw model output, not ground truth.
-
-**Confidence is not trustworthy as-is.** If you publish a number, measure exact match on held-out labeled images with `eval.py`, and report the confidence-vs-accuracy split it prints (`confidence correct` vs `wrong`), not the raw clamped values.
+`predictions.md` is raw model output on 500 harvested images — treat it as a prediction log, not ground truth. If you publish a number, measure exact match on held-out labeled images with `eval.py`.
 
 ## Running
 
