@@ -113,6 +113,7 @@ def main():
     parser.add_argument("--val-dir", default="/home/cs/Desktop/dataset_labeled")
     parser.add_argument("--real-dir", default="", help="optional: mix real labeled images into training")
     parser.add_argument("--real-repeat", type=int, default=10)
+    parser.add_argument("--init", default="", help="optional weights to start from instead of scratch")
     parser.add_argument("--out", default="best_synth.pt")
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
@@ -138,6 +139,9 @@ def main():
     val_files = sorted(glob.glob(os.path.join(args.val_dir, "*.png")))
 
     model = CRNN().to(device)
+    if args.init:
+        model.load_state_dict(torch.load(args.init, map_location=device))
+        print(f"starting from {args.init}")
     criterion = nn.CTCLoss(blank=0, zero_infinity=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     steps = max(1, len(loader) * args.epochs)

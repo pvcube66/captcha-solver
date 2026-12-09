@@ -17,10 +17,12 @@ import cv2
 import numpy as np
 import torch
 
-from server import decode_prediction, model
-from train_ctc import preprocess_image
+from decoder import decode_prediction
+from server import model as default_model
+from train_ctc import CRNN, preprocess_image
 
 BATCH = 16
+model = default_model
 
 
 def shift(img, dx):
@@ -70,7 +72,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", default="data/raw")
     parser.add_argument("--out", default="data/labels.csv")
+    parser.add_argument("--weights", default="", help="optional model file to use instead of the server model")
     args = parser.parse_args()
+
+    global model
+    if args.weights:
+        model = CRNN()
+        model.load_state_dict(torch.load(args.weights, map_location="cpu"))
+        model.eval()
 
     files = sorted(glob.glob(os.path.join(args.dir, "*.png")))
     if not files:
