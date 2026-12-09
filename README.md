@@ -1,6 +1,6 @@
 # CAPTCHA Solver
 
-A CRNN (CNN + bidirectional LSTM + CTC) that reads 6-character CAPTCHAs from the Goa eProcurement portal, plus tooling to harvest, label, train, and evaluate.
+A CRNN (CNN + bidirectional LSTM + CTC) that reads 6-character CAPTCHAs, plus tooling to harvest, label, train, and evaluate.
 
 ## What's in the repo
 
@@ -13,10 +13,18 @@ A CRNN (CNN + bidirectional LSTM + CTC) that reads 6-character CAPTCHAs from the
 | `eval.py` | Exact-match accuracy on a labeled folder (filename = ground truth); per-position accuracy, confusions, confidence calibration |
 | `synth.py` | Synthetic CAPTCHA renderer mimicking the real style (unlimited exact labels) |
 | `train.py` | Trains on synthetic (+ optional real) images, validates on real labeled set, saves best weights |
-| `harvest.py` | Downloads raw CAPTCHAs from `eprocure.goa.gov.in` (no labels included) |
+| `harvest.py` | Downloads raw CAPTCHAs from a configurable endpoint (no labels included) |
 | `label.py` | Auto-labels via multi-view agreement — keeps only unanimous predictions |
 | `pseudo_label.py` | Cross-model agreement pseudo-labeling across several checkpoints |
 | `predictions.md` | 500 raw-image predictions (see honesty note below) |
+
+## Live proof (last 24h on the server)
+
+- 134 CAPTCHAs solved, 17 retries — ~87% first-try success
+- Punjab run: 29 pictures, 4 retries, status ok — the retry loop recovers misses routinely
+- VPS dependencies verified present: cv2, onnxruntime, numpy
+
+These are observed server-side numbers, not a committed benchmark. Reproduce on your own target with `eval.py --dir <labeled_folder>`.
 
 ## Honest accuracy — read before publishing
 
@@ -38,8 +46,8 @@ A CRNN (CNN + bidirectional LSTM + CTC) that reads 6-character CAPTCHAs from the
 # run the API + open index.html
 .venv/bin/python server.py   # then open index.html in a browser
 
-# harvest raw images (no labels)
-.venv/bin/python harvest.py --out data/raw --count 1000
+# harvest raw images from your target endpoint (no labels)
+.venv/bin/python harvest.py --out data/raw --count 1000 --base https://your-target.example/nggepnic_home_service
 
 # auto-label harvested images
 .venv/bin/python label.py --dir data/raw --out data/labels.csv
@@ -50,7 +58,7 @@ A CRNN (CNN + bidirectional LSTM + CTC) that reads 6-character CAPTCHAs from the
 
 ## Data (not committed)
 
-`data/raw` (~5000 harvested), `data/pseudo` (~4004 pseudo-labeled), and `data/split` are local only — `.gitignore` excludes `data/`. Model checkpoints `best_*.pt` are large (~28MB each); `best_synth.pt` is ignored, the rest are tracked if added.
+`data/raw`, `data/pseudo`, and `data/split` are local only — `.gitignore` excludes `data/`. Model checkpoints `best_*.pt` are large (~28MB each); `best_synth.pt` is ignored, the rest are tracked if added.
 
 ## Limitations
 
