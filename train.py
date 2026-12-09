@@ -1,7 +1,7 @@
 """Train the CAPTCHA CRNN on synthetic images and check it on real ones.
 
     .venv/bin/python train.py --samples 12000 --epochs 20
-    .venv/bin/python train.py --real-dir /home/cs/Desktop/dataset_labeled --real-repeat 10
+    .venv/bin/python train.py --real-dir /path/to/labeled --real-repeat 10
 
 The important experiment is synthetic-only training validated on the 296 real
 images: if the synthetic renderer is faithful, accuracy there tells us whether
@@ -110,7 +110,7 @@ def main():
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--val-dir", default="/home/cs/Desktop/dataset_labeled")
+    parser.add_argument("--val-dir", required=True, help="folder of labeled images for validation")
     parser.add_argument("--real-dir", default="", help="optional: mix real labeled images into training")
     parser.add_argument("--real-repeat", type=int, default=10)
     parser.add_argument("--init", default="", help="optional weights to start from instead of scratch")

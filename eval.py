@@ -2,7 +2,7 @@
 
 Image filenames are the ground truth (e.g. 12JP1f.png -> "12JP1f").
 
-    python3 eval.py --dir /home/cs/Desktop/dataset_labeled --min 0.90
+    python3 eval.py --dir /path/to/labeled --min 0.90
 """
 
 import argparse
@@ -47,7 +47,7 @@ def evaluate(folder, batch_size=16):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dir", default="/home/cs/Desktop/dataset_labeled")
+    parser.add_argument("--dir", required=True, help="folder of labeled CAPTCHA images (filename = ground truth)")
     parser.add_argument("--min", type=float, default=0.0,
                         help="exit non-zero when exact match falls below this")
     args = parser.parse_args()

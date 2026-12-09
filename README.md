@@ -54,10 +54,6 @@ These are observed server-side numbers, not a committed benchmark. Reproduce on 
 .venv/bin/python pseudo_label.py --weights best_captcha_ddddocr.pt best_synth.pt best_mixed.pt
 ```
 
-## Data (not committed)
-
-`data/raw`, `data/pseudo`, and `data/split` are local only — `.gitignore` excludes `data/`. Model checkpoints `best_*.pt` are large (~28MB each); `best_synth.pt` is ignored, the rest are tracked if added.
-
 ## Limitations
 
 - Fixed 6-character codes; charset excludes visually ambiguous chars (0/O, 1/I, etc.).
